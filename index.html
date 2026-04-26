@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bird Grind Tracker</title>
+  <style>
+    :root {
+      --bg: #fff8ee;
+      --card: #ffffff;
+      --text: #3e2a1f;
+      --muted: #7d6354;
+      --accent: #f6694c;
+      --accent-strong: #d94835;
+      --accent-soft: #ffe1d6;
+      --danger: #c43b2f;
+      --shadow: 0 10px 24px rgba(100, 62, 37, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 20% -10%, #fff3dd 0%, var(--bg) 35%, #fffaf2 100%);
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 34px;
+    }
+
+    .header {
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.02em;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 2px 0 8px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .header-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #fff;
+      background: #ffe8dc;
+      box-shadow: 0 5px 14px rgba(116, 65, 37, 0.18);
+      flex-shrink: 0;
+    }
+
+    .header-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .header-avatar.placeholder {
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .grind-wrap {
+      display: grid;
+      place-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .grind-zone {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .uploader-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .upload-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .upload-input {
+      max-width: 100%;
+      font-size: 0.85rem;
+      color: #744734;
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: #7a5644;
+      user-select: none;
+    }
+
+    .bird-face {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #fff;
+      background: #ffe8dc;
+      box-shadow: 0 8px 16px rgba(140, 84, 49, 0.24);
+      position: relative;
+    }
+
+    .bird-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .bird-face.placeholder {
+      display: grid;
+      place-items: center;
+      font-size: 2.1rem;
+    }
+
+    .grind-btn {
+      width: min(82vw, 310px);
+      height: min(82vw, 310px);
+      max-width: 310px;
+      max-height: 310px;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 28% 24%, #ffb4a1 0%, var(--accent) 35%, var(--accent-strong) 88%);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+      box-shadow: 0 15px 28px rgba(197, 58, 44, 0.44), inset 0 -12px 16px rgba(114, 20, 16, 0.26);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      will-change: transform, box-shadow;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .grind-btn::before {
+      content: "";
+      position: absolute;
+      top: 13%;
+      left: 18%;
+      width: 64%;
+      height: 22%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.07));
+      pointer-events: none;
+    }
+
+    .grind-btn:active {
+      transform: translateY(2px) scale(0.985);
+      filter: saturate(1.08);
+      box-shadow: 0 8px 14px rgba(197, 58, 44, 0.34), inset 0 -7px 12px rgba(114, 20, 16, 0.24);
+    }
+
+    .grind-btn:disabled {
+      cursor: default;
+    }
+
+    .grind-btn.tapped {
+      animation: grind-bounce 260ms ease;
+    }
+
+    .grind-btn.boosted {
+      box-shadow: 0 18px 32px rgba(197, 58, 44, 0.58), inset 0 -11px 15px rgba(114, 20, 16, 0.28), 0 0 0 6px rgba(255, 139, 108, 0.16);
+    }
+
+    @keyframes grind-bounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.95); }
+      75% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: min(82vw, 310px);
+      height: min(82vw, 310px);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 136, 102, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.86);
+    }
+
+    .pulse-ring.go {
+      animation: pulse-out 420ms ease-out;
+    }
+
+    @keyframes pulse-out {
+      0% { opacity: 0.58; transform: scale(0.86); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    .spark-layer {
+      position: absolute;
+      width: min(88vw, 340px);
+      height: min(88vw, 340px);
+      pointer-events: none;
+    }
+
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 204, 183, 0.95);
+      box-shadow: 0 0 5px rgba(255, 230, 211, 0.8);
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    .spark.go {
+      animation: spark-pop 300ms ease-out;
+    }
+
+    @keyframes spark-pop {
+      0% { opacity: 0; transform: translateY(0) scale(0.8); }
+      26% { opacity: 0.94; }
+      100% { opacity: 0; transform: translateY(-8px) scale(1.2); }
+    }
+
+    .grind-btn .bird-face {
+      width: 124px;
+      height: 124px;
+      margin-top: -2px;
+      box-shadow: 0 8px 14px rgba(60, 20, 16, 0.24);
+    }
+
+    .grind-text {
+      font-size: clamp(1.9rem, 6.4vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-shadow: 0 2px 6px rgba(96, 20, 15, 0.5);
+      line-height: 1;
+      transform: translateY(-4px);
+    }
+
+    .grind-sub {
+      font-size: 0.93rem;
+      transform: translateY(-8px);
+      text-shadow: 0 2px 6px rgba(96, 20, 15, 0.45);
+      opacity: 0.96;
+    }
+
+    .float-plus {
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      transform: translate(-50%, 0);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(96, 20, 15, 0.5);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .float-plus.go {
+      animation: float-up 620ms ease-out;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.95); }
+      16% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.06); }
+    }
+
+    .grind-btn:focus-visible,
+    .tab-btn:focus-visible,
+    .action-btn:focus-visible,
+    .danger-btn:focus-visible,
+    .delete-btn:focus-visible,
+    .ghost-btn:focus-visible {
+      outline: 3px solid rgba(255, 125, 87, 0.45);
+      outline-offset: 2px;
+    }
+
+    .status-text {
+      margin: 2px 0 2px;
+      font-size: 0.86rem;
+      color: #7a5e51;
+      min-height: 1.2em;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(75, 44, 31, 0.94);
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow: 0 8px 20px rgba(40, 18, 10, 0.35);
+    }
+
+    .toast.show {
+      animation: toast-fade 1450ms ease;
+    }
+
+    @keyframes toast-fade {
+      0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+      12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      76% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .stat {
+      background: #fff8f4;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      border: 1px solid #ffe6dc;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.28rem;
+      font-weight: 700;
+      min-height: 1.4em;
+      word-break: break-word;
+    }
+
+    .stat-value.bump {
+      animation: stat-bump 360ms ease;
+    }
+
+    @keyframes stat-bump {
+      0% { opacity: 0.55; transform: translateY(4px); }
+      60% { opacity: 1; transform: translateY(-1px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn,
+    .action-btn,
+    .danger-btn,
+    .ghost-btn {
+      border: 0;
+      border-radius: 999px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn {
+      background: #ffefe6;
+      color: #8b4b37;
+    }
+
+    .tab-btn.active {
+      background: #ffccb8;
+      color: #6a2f21;
+    }
+
+    .action-btn {
+      background: var(--accent-soft);
+      color: #7d3f2e;
+    }
+
+    .danger-btn {
+      background: #fde4df;
+      color: var(--danger);
+    }
+
+    .ghost-btn {
+      background: #fff5ef;
+      color: #7a4c39;
+      border: 1px solid #ffd9c8;
+    }
+
+    .chart {
+      background: #fffaf7;
+      border: 1px solid #ffebdf;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin: 8px 0 10px;
+      animation: panel-in 260ms ease;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 22px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .chart-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .chart-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .bar-shell {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffe9df;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffad90 0%, var(--accent-strong) 100%);
+      transform-origin: left center;
+      animation: bar-grow 320ms ease;
+    }
+
+    @keyframes bar-grow {
+      0% { transform: scaleX(0.08); opacity: 0.65; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .bar-count {
+      text-align: right;
+      font-size: 0.82rem;
+      color: #6d4a3a;
+      font-weight: 650;
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fffaf7;
+      border: 1px solid #ffebdf;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      animation: item-in 240ms ease;
+    }
+
+    .log-item.flash {
+      animation: item-in 240ms ease, log-flash 700ms ease;
+    }
+
+    @keyframes item-in {
+      0% { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes log-flash {
+      0% { background: #fff2ea; border-color: #ffcbb5; }
+      100% { background: #fffaf7; border-color: #ffebdf; }
+    }
+
+    .log-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .log-date {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .log-time {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .delete-btn {
+      border: 0;
+      border-radius: 999px;
+      background: #ffe2db;
+      color: #a92d21;
+      font-size: 0.82rem;
+      font-weight: 650;
+      padding: 6px 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: #fffbf7;
+      border: 1px dashed #f2ccb8;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .micro-note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: 2px 0 10px;
+    }
+
+    .history-panel {
+      animation: panel-in 260ms ease;
+    }
+
+    @keyframes panel-in {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .vet-note {
+      font-size: 0.88rem;
+      color: #6d5548;
+      background: #fff6ef;
+      border-left: 4px solid #ffc1a5;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding: 26px 24px 34px;
+      }
+
+      h1 {
+        font-size: 1.86rem;
+      }
+
+      .header-avatar {
+        width: 64px;
+        height: 64px;
+      }
+
+      .grind-btn .bird-face {
+        width: 136px;
+        height: 136px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .history-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-top">
+        <div id="headerAvatar" class="header-avatar placeholder" aria-hidden="true">🐱</div>
+        <div>
+          <h1>Bird Grind Tracker</h1>
+          <p class="subtitle">Tracking Bird's grinds 🐾</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="grind-wrap">
+        <div class="grind-zone">
+          <div id="pulseRing" class="pulse-ring" aria-hidden="true"></div>
+          <div id="sparkLayer" class="spark-layer" aria-hidden="true"></div>
+          <button id="grindBtn" class="grind-btn" aria-label="Log a grind event">
+            <div id="buttonBirdFace" class="bird-face placeholder" aria-hidden="true">🐱</div>
+            <span class="grind-text">GRIND</span>
+            <span class="grind-sub" aria-hidden="true">🐾</span>
+          </button>
+          <div id="floatPlus" class="float-plus" aria-hidden="true">+1 🐾</div>
+        </div>
+      </div>
+      <div class="uploader-row">
+        <label for="birdImageInput" class="upload-label">Use Bird photo:</label>
+        <input id="birdImageInput" class="upload-input" type="file" accept="image/*">
+        <label class="sound-toggle">
+          <input id="soundEnabled" type="checkbox">
+          tap sound
+        </label>
+      </div>
+      <p id="statusText" class="status-text" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="dashboardTitle">
+      <h2 id="dashboardTitle">Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Today's count</div>
+          <div id="todayCount" class="stat-value">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total events</div>
+          <div id="totalCount" class="stat-value">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Most recent</div>
+          <div id="mostRecent" class="stat-value">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="recentTitle">
+      <div class="section-head">
+        <h2 id="recentTitle">Recent Logs</h2>
+        <button id="viewHistoryBtn" class="ghost-btn" type="button">View full history</button>
+      </div>
+      <ul id="recentLogList" class="log-list"></ul>
+    </section>
+
+    <section id="historySection" class="card" aria-labelledby="historyTitle">
+      <h2 id="historyTitle">History &amp; Trends</h2>
+      <div class="tab-row" role="tablist" aria-label="History filters">
+        <button class="tab-btn active" type="button" data-range="today" role="tab" aria-selected="true">Today</button>
+        <button class="tab-btn" type="button" data-range="week" role="tab" aria-selected="false">Week</button>
+        <button class="tab-btn" type="button" data-range="month" role="tab" aria-selected="false">Month</button>
+        <button class="tab-btn" type="button" data-range="all" role="tab" aria-selected="false">All</button>
+      </div>
+      <p id="rangeDescription" class="micro-note"></p>
+
+      <div class="stats-grid history-stats">
+        <div class="stat">
+          <div class="stat-label">Events in period</div>
+          <div id="periodCount" class="stat-value">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Most active day</div>
+          <div id="mostActiveDay" class="stat-value">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Most recent in period</div>
+          <div id="periodRecent" class="stat-value">-</div>
+        </div>
+      </div>
+
+      <div id="chartWrap" class="chart" hidden></div>
+
+      <h3>Events</h3>
+      <ul id="historyLogList" class="log-list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="actions">
+        <button id="copyWeekBtn" class="action-btn" type="button">Copy week summary</button>
+        <button id="copyMonthBtn" class="action-btn" type="button">Copy month summary</button>
+        <button id="clearAllBtn" class="danger-btn" type="button">Clear all logs</button>
+      </div>
+      <p class="vet-note">
+        Tracking can help you share patterns with a vet. If Bird seems uncomfortable, is eating less, drooling, pawing at her mouth, or grinding increases, contact a vet.
+      </p>
+    </section>
+  </main>
+  <div id="toast" class="toast" aria-live="polite">Logged!</div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "birdGrindTrackerLogs";
+      var BIRD_IMAGE_KEY = "birdGrindTrackerImage";
+      var SOUND_ENABLED_KEY = "birdGrindTrackerSoundEnabled";
+      var DEFAULT_BIRD_IMAGE = "file:///Users/shreyaneogi/.cursor/projects/Users-shreyaneogi-Desktop-bird-grind-tracker/assets/FullSizeRender-32435558-4246-47e5-b800-b90c93e87a5a.png";
+
+      var grindBtn = document.getElementById("grindBtn");
+      var pulseRing = document.getElementById("pulseRing");
+      var sparkLayer = document.getElementById("sparkLayer");
+      var floatPlus = document.getElementById("floatPlus");
+      var toast = document.getElementById("toast");
+      var headerAvatar = document.getElementById("headerAvatar");
+      var buttonBirdFace = document.getElementById("buttonBirdFace");
+      var birdImageInput = document.getElementById("birdImageInput");
+      var soundEnabledInput = document.getElementById("soundEnabled");
+      var copyWeekBtn = document.getElementById("copyWeekBtn");
+      var copyMonthBtn = document.getElementById("copyMonthBtn");
+      var clearAllBtn = document.getElementById("clearAllBtn");
+      var viewHistoryBtn = document.getElementById("viewHistoryBtn");
+      var historySection = document.getElementById("historySection");
+      var statusText = document.getElementById("statusText");
+
+      var todayCountEl = document.getElementById("todayCount");
+      var totalCountEl = document.getElementById("totalCount");
+      var mostRecentEl = document.getElementById("mostRecent");
+      var recentLogListEl = document.getElementById("recentLogList");
+      var historyLogListEl = document.getElementById("historyLogList");
+      var rangeDescriptionEl = document.getElementById("rangeDescription");
+      var periodCountEl = document.getElementById("periodCount");
+      var mostActiveDayEl = document.getElementById("mostActiveDay");
+      var periodRecentEl = document.getElementById("periodRecent");
+      var chartWrapEl = document.getElementById("chartWrap");
+      var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+
+      var activeRange = "today";
+      var grindCooldown = false;
+      var lastAddedTimestamp = null;
+      var audioContext = null;
+
+      function loadLogs() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(function (entry) {
+            return entry && typeof entry.timestamp === "number";
+          });
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveLogs(logs) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      }
+
+      function loadBirdImage() {
+        try {
+          var saved = localStorage.getItem(BIRD_IMAGE_KEY);
+          if (saved) return saved;
+        } catch (error) {
+          return "";
+        }
+        return DEFAULT_BIRD_IMAGE;
+      }
+
+      function saveBirdImage(dataUrl) {
+        localStorage.setItem(BIRD_IMAGE_KEY, dataUrl);
+      }
+
+      function loadSoundEnabled() {
+        return localStorage.getItem(SOUND_ENABLED_KEY) === "1";
+      }
+
+      function saveSoundEnabled(enabled) {
+        localStorage.setItem(SOUND_ENABLED_KEY, enabled ? "1" : "0");
+      }
+
+      function createBirdImageElement(src, alt) {
+        var img = document.createElement("img");
+        img.src = src;
+        img.alt = alt;
+        return img;
+      }
+
+      function setFaceContainer(container, src, altText, placeholderIcon) {
+        container.innerHTML = "";
+        container.classList.remove("placeholder");
+        if (!src) {
+          container.classList.add("placeholder");
+          container.textContent = placeholderIcon;
+          return;
+        }
+        var img = createBirdImageElement(src, altText);
+        img.addEventListener("error", function () {
+          container.innerHTML = "";
+          container.classList.add("placeholder");
+          container.textContent = placeholderIcon;
+        });
+        container.appendChild(img);
+      }
+
+      function renderBirdImage() {
+        var src = loadBirdImage();
+        setFaceContainer(headerAvatar, src, "Bird", "🐱");
+        setFaceContainer(buttonBirdFace, src, "Bird on grind button", "🐾");
+      }
+
+      function formatDate(timestamp) {
+        return new Date(timestamp).toLocaleDateString(undefined, {
+          weekday: "short",
+          year: "numeric",
+          month: "short",
+          day: "numeric"
+        });
+      }
+
+      function formatTime(timestamp) {
+        return new Date(timestamp).toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit"
+        });
+      }
+
+      function isToday(timestamp) {
+        var now = new Date();
+        var date = new Date(timestamp);
+        return (
+          now.getFullYear() === date.getFullYear() &&
+          now.getMonth() === date.getMonth() &&
+          now.getDate() === date.getDate()
+        );
+      }
+
+      function startOfDay(date) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      }
+
+      function addDays(date, days) {
+        var next = new Date(date);
+        next.setDate(next.getDate() + days);
+        return next;
+      }
+
+      function getRangeInfo(rangeName) {
+        var now = new Date();
+        var todayStart = startOfDay(now);
+
+        if (rangeName === "today") {
+          return {
+            label: "Today",
+            start: todayStart,
+            end: addDays(todayStart, 1),
+            includeChart: false
+          };
+        }
+
+        if (rangeName === "week") {
+          return {
+            label: "Last 7 days",
+            start: addDays(todayStart, -6),
+            end: addDays(todayStart, 1),
+            includeChart: true
+          };
+        }
+
+        if (rangeName === "month") {
+          return {
+            label: "Last 30 days",
+            start: addDays(todayStart, -29),
+            end: addDays(todayStart, 1),
+            includeChart: true
+          };
+        }
+
+        return {
+          label: "All time",
+          start: null,
+          end: null,
+          includeChart: false
+        };
+      }
+
+      function filterByRange(logs, rangeName) {
+        var rangeInfo = getRangeInfo(rangeName);
+        if (!rangeInfo.start) return logs.slice();
+        return logs.filter(function (entry) {
+          var time = entry.timestamp;
+          return time >= rangeInfo.start.getTime() && time < rangeInfo.end.getTime();
+        });
+      }
+
+      function dayKey(timestamp) {
+        var d = new Date(timestamp);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+      }
+
+      function formatDayLabelFromKey(key) {
+        var parts = key.split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      }
+
+      function getDailyCounts(logs) {
+        var counts = {};
+        logs.forEach(function (entry) {
+          var key = dayKey(entry.timestamp);
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        return counts;
+      }
+
+      function findMostActiveDay(logs) {
+        if (!logs.length) return "-";
+        var counts = getDailyCounts(logs);
+        var topDay = null;
+        var topCount = 0;
+        Object.keys(counts).forEach(function (key) {
+          if (counts[key] > topCount) {
+            topCount = counts[key];
+            topDay = key;
+          }
+        });
+        return topDay ? formatDayLabelFromKey(topDay) + " (" + topCount + ")" : "-";
+      }
+
+      function showStatus(message) {
+        statusText.textContent = message;
+        if (!message) return;
+        window.clearTimeout(showStatus.timer);
+        showStatus.timer = window.setTimeout(function () {
+          statusText.textContent = "";
+        }, 1800);
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove("show");
+        void toast.offsetWidth;
+        toast.classList.add("show");
+      }
+
+      function animateNumericValue(el, toValue) {
+        var fromValue = Number(el.dataset.value || toValue);
+        el.dataset.value = String(toValue);
+        if (fromValue === toValue) {
+          el.textContent = String(toValue);
+          return;
+        }
+
+        var start = performance.now();
+        var duration = 320;
+        function tick(now) {
+          var progress = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var value = Math.round(fromValue + (toValue - fromValue) * eased);
+          el.textContent = String(value);
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          }
+        }
+
+        el.classList.remove("bump");
+        void el.offsetWidth;
+        el.classList.add("bump");
+        requestAnimationFrame(tick);
+      }
+
+      function triggerPulseAndSpark() {
+        pulseRing.classList.remove("go");
+        void pulseRing.offsetWidth;
+        pulseRing.classList.add("go");
+
+        sparkLayer.innerHTML = "";
+        var total = 10;
+        for (var i = 0; i < total; i += 1) {
+          var spark = document.createElement("div");
+          spark.className = "spark";
+          var angle = (Math.PI * 2 * i) / total;
+          var radius = 130;
+          var x = Math.cos(angle) * radius;
+          var y = Math.sin(angle) * radius;
+          spark.style.left = "calc(50% + " + x + "px)";
+          spark.style.top = "calc(50% + " + y + "px)";
+          spark.style.transform = "translate(-50%, -50%) rotate(" + (angle * 57.2958) + "deg)";
+          sparkLayer.appendChild(spark);
+          (function (node, delay) {
+            window.setTimeout(function () {
+              node.classList.add("go");
+            }, delay);
+          })(spark, i * 12);
+        }
+      }
+
+      function triggerFloatPlus() {
+        floatPlus.classList.remove("go");
+        void floatPlus.offsetWidth;
+        floatPlus.classList.add("go");
+      }
+
+      function maybeVibrate() {
+        if (navigator.vibrate) {
+          navigator.vibrate(12);
+        }
+      }
+
+      function maybePlayTapSound() {
+        if (!soundEnabledInput.checked) return;
+        try {
+          if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          var ctx = audioContext;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } catch (error) {
+          // Ignore audio failures quietly.
+        }
+      }
+
+      function buildExportSummary(rangeName, logs) {
+        var rangeInfo = getRangeInfo(rangeName);
+        var filtered = filterByRange(logs, rangeName);
+        var eventLines = filtered.map(function (entry, idx) {
+          return (idx + 1) + ". " + formatDate(entry.timestamp) + " - " + formatTime(entry.timestamp);
+        });
+
+        if (!eventLines.length) {
+          eventLines.push("No events logged in this range.");
+        }
+
+        return [
+          "Bird Grind Tracker Summary",
+          "Selected range: " + rangeInfo.label,
+          "Total events: " + filtered.length,
+          "",
+          "Event dates/times:",
+          eventLines.join("\n"),
+          "",
+          "This summary can be shared with a vet."
+        ].join("\n");
+      }
+
+      function renderLogList(listEl, logs, showDelete, flashTimestamp) {
+        listEl.innerHTML = "";
+        if (!logs.length) {
+          var empty = document.createElement("li");
+          empty.className = "empty";
+          empty.textContent = "No grind events in this view yet.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        logs.forEach(function (entry) {
+          var item = document.createElement("li");
+          item.className = "log-item";
+          if (flashTimestamp && entry.timestamp === flashTimestamp) {
+            item.classList.add("flash");
+          }
+
+          var meta = document.createElement("div");
+          meta.className = "log-meta";
+
+          var dateEl = document.createElement("div");
+          dateEl.className = "log-date";
+          dateEl.textContent = formatDate(entry.timestamp);
+
+          var timeEl = document.createElement("div");
+          timeEl.className = "log-time";
+          timeEl.textContent = formatTime(entry.timestamp);
+
+          meta.appendChild(dateEl);
+          meta.appendChild(timeEl);
+          item.appendChild(meta);
+
+          if (showDelete) {
+            var deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.setAttribute("aria-label", "Delete log from " + formatDate(entry.timestamp) + " at " + formatTime(entry.timestamp));
+            deleteBtn.addEventListener("click", function () {
+              var updated = loadLogs().filter(function (candidate) {
+                return candidate.timestamp !== entry.timestamp;
+              });
+              saveLogs(updated);
+              render();
+            });
+            item.appendChild(deleteBtn);
+          }
+
+          listEl.appendChild(item);
+        });
+      }
+
+      function renderChart(logs, rangeName) {
+        var rangeInfo = getRangeInfo(rangeName);
+        if (!rangeInfo.includeChart) {
+          chartWrapEl.hidden = true;
+          chartWrapEl.innerHTML = "";
+          return;
+        }
+
+        var counts = getDailyCounts(logs);
+        var keys = Object.keys(counts).sort();
+        if (!keys.length) {
+          chartWrapEl.hidden = false;
+          chartWrapEl.innerHTML = '<div class="empty">No daily trend data in this range yet.</div>';
+          return;
+        }
+
+        var max = 1;
+        keys.forEach(function (key) {
+          if (counts[key] > max) max = counts[key];
+        });
+
+        var html = "";
+        keys.forEach(function (key) {
+          var count = counts[key];
+          var width = Math.max(4, Math.round((count / max) * 100));
+          html +=
+            '<div class="chart-row">' +
+              '<div class="chart-label">' + formatDayLabelFromKey(key) + '</div>' +
+              '<div class="bar-shell"><div class="bar-fill" style="width:' + width + '%"></div></div>' +
+              '<div class="bar-count">' + count + '</div>' +
+            '</div>';
+        });
+
+        chartWrapEl.hidden = false;
+        chartWrapEl.innerHTML = html;
+      }
+
+      function renderHistory(allLogs) {
+        var historyLogs = filterByRange(allLogs, activeRange);
+        var rangeInfo = getRangeInfo(activeRange);
+
+        rangeDescriptionEl.textContent = rangeInfo.label;
+        animateNumericValue(periodCountEl, historyLogs.length);
+        periodRecentEl.textContent = historyLogs.length
+          ? formatDate(historyLogs[0].timestamp) + " " + formatTime(historyLogs[0].timestamp)
+          : "-";
+        mostActiveDayEl.textContent = findMostActiveDay(historyLogs);
+        periodRecentEl.classList.remove("bump");
+        mostActiveDayEl.classList.remove("bump");
+        void periodRecentEl.offsetWidth;
+        periodRecentEl.classList.add("bump");
+        mostActiveDayEl.classList.add("bump");
+
+        renderChart(historyLogs, activeRange);
+        renderLogList(historyLogListEl, historyLogs, true, lastAddedTimestamp);
+
+        historySection.classList.remove("history-panel");
+        void historySection.offsetWidth;
+        historySection.classList.add("history-panel");
+      }
+
+      function render() {
+        var allLogs = loadLogs().sort(function (a, b) {
+          return b.timestamp - a.timestamp;
+        });
+
+        var todayCount = allLogs.filter(function (entry) {
+          return isToday(entry.timestamp);
+        }).length;
+
+        animateNumericValue(todayCountEl, todayCount);
+        animateNumericValue(totalCountEl, allLogs.length);
+        mostRecentEl.textContent = allLogs.length
+          ? formatDate(allLogs[0].timestamp) + " " + formatTime(allLogs[0].timestamp)
+          : "-";
+        mostRecentEl.classList.remove("bump");
+        void mostRecentEl.offsetWidth;
+        mostRecentEl.classList.add("bump");
+
+        renderLogList(recentLogListEl, allLogs.slice(0, 5), false, lastAddedTimestamp);
+        renderHistory(allLogs);
+        lastAddedTimestamp = null;
+      }
+
+      grindBtn.addEventListener("click", function () {
+        if (grindCooldown) return;
+        grindCooldown = true;
+        grindBtn.disabled = true;
+
+        grindBtn.classList.remove("tapped");
+        void grindBtn.offsetWidth;
+        grindBtn.classList.add("tapped");
+        grindBtn.classList.add("boosted");
+        window.setTimeout(function () {
+          grindBtn.classList.remove("boosted");
+        }, 220);
+
+        triggerPulseAndSpark();
+        triggerFloatPlus();
+        maybeVibrate();
+        maybePlayTapSound();
+        showToast("Logged!");
+
+        var logs = loadLogs();
+        var now = Date.now();
+        logs.push({ timestamp: now });
+        lastAddedTimestamp = now;
+        saveLogs(logs);
+        render();
+        showStatus("Logged at " + formatTime(now) + ".");
+
+        window.setTimeout(function () {
+          grindCooldown = false;
+          grindBtn.disabled = false;
+        }, 300);
+      });
+
+      birdImageInput.addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!file.type || file.type.indexOf("image/") !== 0) {
+          showStatus("Please choose an image file.");
+          return;
+        }
+
+        var reader = new FileReader();
+        reader.onload = function () {
+          var result = typeof reader.result === "string" ? reader.result : "";
+          if (!result) {
+            showStatus("Could not load that image.");
+            return;
+          }
+          saveBirdImage(result);
+          renderBirdImage();
+          showStatus("Bird photo updated.");
+        };
+        reader.onerror = function () {
+          showStatus("Could not read image.");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeRange = btn.getAttribute("data-range");
+          tabButtons.forEach(function (candidate) {
+            var selected = candidate === btn;
+            candidate.classList.toggle("active", selected);
+            candidate.setAttribute("aria-selected", selected ? "true" : "false");
+          });
+          render();
+        });
+      });
+
+      soundEnabledInput.checked = loadSoundEnabled();
+      soundEnabledInput.addEventListener("change", function () {
+        saveSoundEnabled(soundEnabledInput.checked);
+      });
+
+      viewHistoryBtn.addEventListener("click", function () {
+        historySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      clearAllBtn.addEventListener("click", function () {
+        var logs = loadLogs();
+        if (logs.length === 0) {
+          showStatus("No logs to clear.");
+          return;
+        }
+
+        var ok = window.confirm("Clear all grind logs? This cannot be undone.");
+        if (!ok) return;
+        saveLogs([]);
+        render();
+        showStatus("All logs cleared.");
+      });
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+
+        return new Promise(function (resolve, reject) {
+          var textArea = document.createElement("textarea");
+          textArea.value = text;
+          textArea.setAttribute("readonly", "");
+          textArea.style.position = "absolute";
+          textArea.style.left = "-9999px";
+          document.body.appendChild(textArea);
+          textArea.select();
+          try {
+            document.execCommand("copy");
+            resolve();
+          } catch (error) {
+            reject(error);
+          } finally {
+            document.body.removeChild(textArea);
+          }
+        });
+      }
+
+      function copyRange(rangeName, successLabel) {
+        var logs = loadLogs().sort(function (a, b) {
+          return b.timestamp - a.timestamp;
+        });
+        var summary = buildExportSummary(rangeName, logs);
+        copyText(summary).then(function () {
+          showStatus(successLabel + " copied.");
+        }).catch(function () {
+          showStatus("Copy failed. Try again.");
+        });
+      }
+
+      copyWeekBtn.addEventListener("click", function () {
+        copyRange("week", "Week summary");
+      });
+
+      copyMonthBtn.addEventListener("click", function () {
+        copyRange("month", "Month summary");
+      });
+
+      renderBirdImage();
+      render();
+    })();
+  </script>
+</body>
+</html>
